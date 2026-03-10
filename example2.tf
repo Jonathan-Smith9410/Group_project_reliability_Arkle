@@ -430,3 +430,26 @@
 # output "launch_template_id" {
 #   value = aws_launch_template.nginx_proxy.id
 # }
+
+
+# OLD MAIN.tf
+# terraform {
+#   required_providers {
+#     aws = {
+#       source  = "hashicorp/aws"
+#       version = "~> 6.0"
+#     }
+#   }
+#   backend "s3" {
+#     bucket       = "arkle-s3-tf-bucket"
+#     key          = "tfstate"
+#     region       = "eu-west-2"
+#     use_lockfile = true
+#   }
+#   required_version = ">= 1.10"
+# }
+
+# provider "aws" {
+#   region = "eu-west-2"
+# }
+

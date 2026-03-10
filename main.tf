@@ -1,20 +1,32 @@
 terraform {
+  required_version = ">= 1.5.0"
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.0"
+      version = "~> 5.0"
     }
   }
-  backend "s3" {
-    bucket       = "arkle-s3-tf-bucket"
-    key          = "tfstate"
-    region       = "eu-west-2"
-    use_lockfile = true
-  }
-  required_version = ">= 1.10"
 }
 
 provider "aws" {
-  region = "eu-west-2"
+  region = var.aws_region
 }
 
+# -----------------------------
+# Data sources
+# -----------------------------
+
+data "aws_vpc" "selected" {
+  id = var.vpc_id
+}
+
+data "aws_ami" "amazon_linux" {
+  most_recent = true
+  owners      = ["137112412989"] # Amazon
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-2023*-x86_64"]
+  }
+}
