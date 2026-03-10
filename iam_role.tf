@@ -19,12 +19,12 @@ resource "aws_iam_role" "nginx_ec2_role" {
   })
 }
 
-resource "aws_iam_role_policy_attachment" "ssm_core" {
-  role       = aws_iam_role.nginx_ec2_role.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-}
-
 resource "aws_iam_instance_profile" "nginx_ec2_profile" {
   name = "${var.name_prefix}-nginx-ec2-profile"
   role = aws_iam_role.nginx_ec2_role.name
+}
+
+resource "aws_iam_role_policy_attachment" "ssm_core" {
+  role       = aws_iam_role.nginx_ec2_role.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }

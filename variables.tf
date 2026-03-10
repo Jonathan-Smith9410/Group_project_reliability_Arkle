@@ -7,7 +7,7 @@ variable "aws_region" {
 variable "name_prefix" {
   type        = string
   description = "Prefix for resource names"
-  default     = "hosp"
+  default     = "arkle"
 }
 
 variable "vpc_id" {
