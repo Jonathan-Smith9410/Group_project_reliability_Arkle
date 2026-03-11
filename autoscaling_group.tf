@@ -25,6 +25,12 @@ resource "aws_autoscaling_group" "nginx_proxy_asg" {
     propagate_at_launch = true
   }
 
+  tag {
+    key                 = "Owner"
+    value               = "Arkle-DevOps-Team"
+    propagate_at_launch = true
+  }
+
   lifecycle {
     create_before_destroy = true
   }
