@@ -1,4 +1,5 @@
-# Cache policies
+# Cache Policies
+
 
 resource "aws_cloudfront_cache_policy" "api_cache_get" {
   name = "api-get-cache-policy"
@@ -32,7 +33,7 @@ resource "aws_cloudfront_cache_policy" "api_cache_no_cache" {
       cookie_behavior = "all"
     }
     headers_config {
-      header_behavior = "all"
+      header_behavior = "none"
     }
     query_strings_config {
       query_string_behavior = "all"
@@ -41,7 +42,8 @@ resource "aws_cloudfront_cache_policy" "api_cache_no_cache" {
 }
 
 
-# Origin request policy
+# Origin Request Policy
+
 
 resource "aws_cloudfront_origin_request_policy" "api_request_policy" {
   name = "api-origin-request-policy"
@@ -51,7 +53,7 @@ resource "aws_cloudfront_origin_request_policy" "api_request_policy" {
   }
 
   headers_config {
-    header_behavior = "all"
+    header_behavior = "allViewer"
   }
 
   query_strings_config {
@@ -60,37 +62,71 @@ resource "aws_cloudfront_origin_request_policy" "api_request_policy" {
 }
 
 
-# CloudFront distribution
+# CloudFront Distribution
+
 
 resource "aws_cloudfront_distribution" "api_distribution" {
   enabled             = true
   default_root_object = ""
 
-  origins {
-    domain_name = "lb-arkle-712732502.eu-west-2.elb.amazonaws.com"  # Your ALB DNS
-    origin_id   = "api-alb"
+  # Origins 
+  origin {
+    domain_name = "lb-arkle-712732502.eu-west-2.elb.amazonaws.com"
+    origin_id   = "primary-alb"
 
     custom_origin_config {
       http_port              = 80
       https_port             = 443
-      origin_protocol_policy = "http-only"  # Connect to backend via HTTP
+      origin_protocol_policy = "http-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
 
+  origin {
+    domain_name = "lb-arkle-712732502.eu-west-2.elb.amazonaws.com"
+    origin_id   = "failover-alb"
+
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "http-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+  }
+
+  # Origin Group (Failover)
+  origin_group {
+    origin_id = "alb-origin-group"
+
+    failover_criteria {
+      status_codes = [500, 502, 503, 504]
+    }
+
+    member {
+      origin_id = "primary-alb"
+    }
+
+    member {
+      origin_id = "failover-alb"
+    }
+  }
+
+  # Default Cache Behavior 
   default_cache_behavior {
-    target_origin_id          = "api-alb"
-    viewer_protocol_policy    = "allow-all"  # Clients can use HTTP/HTTPS
+    target_origin_id          = "alb-origin-group"
+    viewer_protocol_policy    = "allow-all"
     allowed_methods           = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
     cached_methods            = ["GET", "HEAD"]
     cache_policy_id           = aws_cloudfront_cache_policy.api_cache_no_cache.id
     origin_request_policy_id  = aws_cloudfront_origin_request_policy.api_request_policy.id
   }
 
+  # Ordered Cache Behaviors
   dynamic "ordered_cache_behavior" {
     for_each = ["/hospitals", "/patients", "/notes"]
     content {
       path_pattern             = "${ordered_cache_behavior.value}*"
-      target_origin_id         = "api-alb"
+      target_origin_id         = "alb-origin-group"
       viewer_protocol_policy   = "allow-all"
       allowed_methods          = ["GET", "HEAD", "OPTIONS"]
       cached_methods           = ["GET", "HEAD"]
@@ -99,10 +135,12 @@ resource "aws_cloudfront_distribution" "api_distribution" {
     }
   }
 
+  # Viewer Certificate 
   viewer_certificate {
     cloudfront_default_certificate = true
   }
 
+  # Restrictions
   restrictions {
     geo_restriction {
       restriction_type = "none"
@@ -115,10 +153,10 @@ resource "aws_cloudfront_distribution" "api_distribution" {
 }
 
 
-# Route 53 alias for your domain
+# Route 53 Alias
 
 resource "aws_route53_record" "api_cf_alias" {
-  zone_id = "YOUR_HOSTED_ZONE_ID"   # Replace with your Route 53 hosted zone ID
+  zone_id = "Z0786833TIQKNH6VGV9X"
   name    = "arkle-reliability-server.animal-hospital.mkrs.link"
   type    = "A"
 
