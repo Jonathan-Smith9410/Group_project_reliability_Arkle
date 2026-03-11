@@ -118,7 +118,7 @@ resource "aws_cloudfront_distribution" "api_distribution" {
 # Route 53 alias for your domain
 
 resource "aws_route53_record" "api_cf_alias" {
-  zone_id = "YOUR_HOSTED_ZONE_ID"   # Replace with your Route 53 hosted zone ID
+  zone_id = "Z0786833TIQKNH6VGV9X"   # Replace with your Route 53 hosted zone ID
   name    = "arkle-reliability-server.animal-hospital.mkrs.link"
   type    = "A"
 

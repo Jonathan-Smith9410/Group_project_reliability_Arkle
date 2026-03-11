@@ -18,6 +18,7 @@ locals {
 
     upstream hosp_origin {
         server ${var.hosp_origin_host}:${var.hosp_origin_port};
+        server ${var.hosp_origin_host}:${var.hosp_origin_port};
         keepalive 32;
     }
 
@@ -49,12 +50,12 @@ locals {
             proxy_set_header X-Forwarded-Proto $scheme;
             proxy_set_header Connection "";
 
-            proxy_connect_timeout 3s;
+            proxy_connect_timeout 60s;
             proxy_send_timeout 15s;
             proxy_read_timeout 15s;
 
             proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
-            proxy_next_upstream_tries 2;
+            proxy_next_upstream_tries 3;
             proxy_next_upstream_timeout 5s;
 
             proxy_cache hosp_cache;
