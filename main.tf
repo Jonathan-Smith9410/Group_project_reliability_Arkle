@@ -7,13 +7,12 @@ terraform {
       version = "~> 5.0"
     }
   }
-    backend "s3" {
+  backend "s3" {
     bucket       = "arkle-s3-tf-bucket"
     key          = "tfstate"
     region       = "eu-west-2"
     use_lockfile = true
   }
-  required_version = ">= 1.10"
 }
 
 provider "aws" {
