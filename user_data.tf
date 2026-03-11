@@ -17,7 +17,8 @@ locals {
     proxy_cache_path /var/cache/nginx/proxy_cache levels=1:2 keys_zone=hosp_cache:50m max_size=2g inactive=10m use_temp_path=off;
 
     upstream hosp_origin {
-        server ${var.hosp_origin_host}:${var.hosp_origin_port};
+        server ${var.hosp_origin_host}:${var.hosp_origin_port} max_fails=3 fail_timeout=3s;
+        server ${var.hosp_origin_host}:${var.hosp_origin_port} backup;
         keepalive 32;
     }
 
@@ -54,7 +55,7 @@ locals {
             proxy_read_timeout 15s;
 
             proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
-            proxy_next_upstream_tries 2;
+            proxy_next_upstream_tries 3;
             proxy_next_upstream_timeout 5s;
 
             proxy_cache hosp_cache;
