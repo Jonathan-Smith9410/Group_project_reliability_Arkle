@@ -31,13 +31,13 @@ resource "aws_cloudfront_cache_policy" "api_cache_no_cache" {
 
   parameters_in_cache_key_and_forwarded_to_origin {
     cookies_config {
-      cookie_behavior = "all"
+      cookie_behavior = "none"
     }
     headers_config {
       header_behavior = "none"
     }
     query_strings_config {
-      query_string_behavior = "all"
+      query_string_behavior = "none"
     }
   }
 }
@@ -116,24 +116,51 @@ resource "aws_cloudfront_distribution" "api_distribution" {
   default_cache_behavior {
     target_origin_id         = "alb-origin-group"
     viewer_protocol_policy   = "allow-all"
-    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    allowed_methods          = ["GET", "HEAD", "OPTIONS"]
     cached_methods           = ["GET", "HEAD"]
     cache_policy_id          = aws_cloudfront_cache_policy.api_cache_no_cache.id
     origin_request_policy_id = aws_cloudfront_origin_request_policy.api_request_policy.id
   }
 
   # ---------- Ordered Cache Behaviors ----------
-  dynamic "ordered_cache_behavior" {
-    for_each = ["/hospitals", "/patients", "/notes"]
-    content {
-      path_pattern             = "${ordered_cache_behavior.value}*"
-      target_origin_id         = "alb-origin-group"
-      viewer_protocol_policy   = "allow-all"
-      allowed_methods          = ["GET", "HEAD", "OPTIONS"]
-      cached_methods           = ["GET", "HEAD"]
-      cache_policy_id          = aws_cloudfront_cache_policy.api_cache_get.id
-      origin_request_policy_id = aws_cloudfront_origin_request_policy.api_request_policy.id
-    }
+  ordered_cache_behavior {
+    path_pattern             = "/hospitals*"
+    target_origin_id         = "alb-origin-group"
+    viewer_protocol_policy   = "allow-all"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS"]
+    cached_methods           = ["GET", "HEAD"]
+    cache_policy_id          = aws_cloudfront_cache_policy.api_cache_get.id
+    origin_request_policy_id = aws_cloudfront_origin_request_policy.api_request_policy.id
+  }
+
+  ordered_cache_behavior {
+    path_pattern             = "/patients*"
+    target_origin_id         = "alb-origin-group"
+    viewer_protocol_policy   = "allow-all"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS"]
+    cached_methods           = ["GET", "HEAD"]
+    cache_policy_id          = aws_cloudfront_cache_policy.api_cache_get.id
+    origin_request_policy_id = aws_cloudfront_origin_request_policy.api_request_policy.id
+  }
+
+  ordered_cache_behavior {
+    path_pattern             = "/notes*"
+    target_origin_id         = "alb-origin-group"
+    viewer_protocol_policy   = "allow-all"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS"]
+    cached_methods           = ["GET", "HEAD"]
+    cache_policy_id          = aws_cloudfront_cache_policy.api_cache_get.id
+    origin_request_policy_id = aws_cloudfront_origin_request_policy.api_request_policy.id
+  }
+
+  ordered_cache_behavior {
+    path_pattern             = "/notes"
+    target_origin_id         = "primary-alb"
+    viewer_protocol_policy   = "allow-all"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods           = ["GET", "HEAD"]
+    cache_policy_id          = aws_cloudfront_cache_policy.api_cache_no_cache.id
+    origin_request_policy_id = aws_cloudfront_origin_request_policy.api_request_policy.id
   }
 
   # ---------- Viewer Certificate ----------

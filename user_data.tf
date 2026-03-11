@@ -14,6 +14,13 @@ locals {
     chown -R nginx:nginx /var/cache/nginx
 
     cat > /etc/nginx/conf.d/reverse-proxy.conf <<'NGINXCONF'
+    log_format upstreamlog '$remote_addr - $remote_user [$time_local] '
+                            '"$request" $status $body_bytes_sent '
+                            '"$http_referer" "$http_user_agent" '
+                            'upstream_status=$upstream_status '
+                            'upstream_addr=$upstream_addr '
+                            'request_time=$request_time '
+                            'upstream_response_time=$upstream_response_time';
     proxy_cache_path /var/cache/nginx/proxy_cache levels=1:2 keys_zone=hosp_cache:50m max_size=2g inactive=10m use_temp_path=off;
 
     upstream hosp_origin {
@@ -32,8 +39,8 @@ locals {
         listen 80 default_server;
         server_name _;
 
-        access_log /var/log/nginx/access.log;
-        error_log  /var/log/nginx/error.log warn;
+        access_log /var/log/nginx/access.log upstreamlog;
+        error_log /var/log/nginx/error.log warn;
 
         location = /health {
             access_log off;
