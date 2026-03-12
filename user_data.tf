@@ -58,8 +58,8 @@ locals {
             proxy_set_header Connection "";
 
             proxy_connect_timeout 3s;
-            proxy_send_timeout 15s;
-            proxy_read_timeout 15s;
+            proxy_send_timeout 10s;
+            proxy_read_timeout 10s;
 
             proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
             proxy_next_upstream_tries 3;
