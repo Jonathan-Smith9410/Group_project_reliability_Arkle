@@ -180,17 +180,17 @@ resource "aws_cloudfront_distribution" "api_distribution" {
   }
 }
 
-# -------------------------------
-# Route 53 Alias
-# -------------------------------
-resource "aws_route53_record" "api_cf_alias" {
-  zone_id = "Z0786833TIQKNH6VGV9X"
-  name    = "arkle-reliability-server.animal-hospital.mkrs.link"
-  type    = "A"
+# # -------------------------------
+# # Route 53 Alias
+# # -------------------------------
+# resource "aws_route53_record" "api_cf_alias" {
+#   zone_id = "Z0786833TIQKNH6VGV9X"
+#   name    = "arkle-reliability-server.animal-hospital.mkrs.link"
+#   type    = "A"
 
-  alias {
-    name                   = aws_cloudfront_distribution.api_distribution.domain_name
-    zone_id                = aws_cloudfront_distribution.api_distribution.hosted_zone_id
-    evaluate_target_health = false
-  }
-}
+#   alias {
+#     name                   = aws_cloudfront_distribution.api_distribution.domain_name
+#     zone_id                = aws_cloudfront_distribution.api_distribution.hosted_zone_id
+#     evaluate_target_health = false
+#   }
+# }
