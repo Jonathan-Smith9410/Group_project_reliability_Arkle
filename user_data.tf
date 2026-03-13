@@ -63,9 +63,9 @@ locals {
             proxy_send_timeout 60s;
             proxy_read_timeout 60s;
 
-            proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
+            proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504 non_idempotent;
             proxy_next_upstream_tries 3;
-            proxy_next_upstream_timeout 5s;
+            proxy_next_upstream_timeout 60s;
 
             proxy_cache hosp_cache;
             proxy_cache_methods GET HEAD;
@@ -79,6 +79,8 @@ locals {
 
             proxy_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504;
             proxy_cache_background_update on;
+
+            proxy_ignore_headers Cache-Control Expires Set-Cookie;
 
             add_header X-Cache-Status $upstream_cache_status always;
         }
