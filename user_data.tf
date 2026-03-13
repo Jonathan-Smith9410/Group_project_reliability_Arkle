@@ -57,6 +57,8 @@ locals {
             proxy_set_header X-Forwarded-Proto $scheme;
             proxy_set_header Connection "";
 
+            proxy_request_buffering on;
+
             proxy_connect_timeout 3s;
             proxy_send_timeout 15s;
             proxy_read_timeout 15s;
