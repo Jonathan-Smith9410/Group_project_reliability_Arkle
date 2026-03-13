@@ -59,11 +59,11 @@ locals {
 
             proxy_request_buffering on;
 
-            proxy_connect_timeout 3s;
-            proxy_send_timeout 15s;
-            proxy_read_timeout 15s;
+            proxy_connect_timeout 5s;
+            proxy_send_timeout 60s;
+            proxy_read_timeout 60s;
 
-            proxy_next_upstream error timeout invalid_header non_idempotent;
+            proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
             proxy_next_upstream_tries 3;
             proxy_next_upstream_timeout 5s;
 
