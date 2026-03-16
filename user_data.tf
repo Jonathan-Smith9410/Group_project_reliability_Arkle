@@ -26,8 +26,7 @@ locals {
     limit_req_zone $http_x_forwarded_for zone=api_limit:10m rate=2r/s;
 
     upstream hosp_origin {
-        server ${var.hosp_origin_host}:${var.hosp_origin_port} max_fails=3 fail_timeout=3s;
-        server ${var.hosp_origin_host}:${var.hosp_origin_port} backup;
+        server ${var.hosp_origin_host}:${var.hosp_origin_port} max_fails=3 fail_timeout=30s max_conns=100;
         keepalive 32;
     }
 
@@ -43,6 +42,8 @@ locals {
 
         access_log /var/log/nginx/access.log upstreamlog;
         error_log /var/log/nginx/error.log warn;
+
+        client_max_body_size 50M;
 
         location = /health {
             access_log off;
@@ -62,13 +63,16 @@ locals {
             proxy_set_header X-Forwarded-Proto $scheme;
             proxy_set_header Connection "";
 
+            proxy_buffers 16 16k;
+            proxy_buffer_size 32k;
+            proxy_busy_buffers_size 64k;
             proxy_request_buffering on;
 
             proxy_connect_timeout 5s;
             proxy_send_timeout 60s;
-            proxy_read_timeout 60s;
+            proxy_read_timeout 90s;
 
-            proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504 non_idempotent;
+            proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
             proxy_next_upstream_tries 3;
             proxy_next_upstream_timeout 60s;
 
@@ -78,9 +82,12 @@ locals {
             proxy_no_cache $skip_cache;
             proxy_cache_key "$scheme$request_method$host$request_uri";
 
-            proxy_cache_valid 200 1m;
+            proxy_cache_lock on;
+            proxy_cache_lock_timeout 10s;
+
+            proxy_cache_valid 200 10m;
             proxy_cache_valid 301 302 5m;
-            proxy_cache_valid 404 30s;
+            proxy_cache_valid 404 1m;
 
             proxy_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504;
             proxy_cache_background_update on;
