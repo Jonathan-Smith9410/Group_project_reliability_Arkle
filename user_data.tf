@@ -23,6 +23,8 @@ locals {
                             'upstream_response_time=$upstream_response_time';
     proxy_cache_path /var/cache/nginx/proxy_cache levels=1:2 keys_zone=hosp_cache:50m max_size=2g inactive=10m use_temp_path=off;
 
+    limit_req_zone $http_x_forwarded_for zone=api_limit:10m rate=2r/s;
+
     upstream hosp_origin {
         server ${var.hosp_origin_host}:${var.hosp_origin_port} max_fails=3 fail_timeout=3s;
         server ${var.hosp_origin_host}:${var.hosp_origin_port} backup;
@@ -49,6 +51,9 @@ locals {
         }
 
         location / {
+
+            limit_req zone=api_limit burst=20 nodelay;
+
             proxy_pass http://hosp_origin;
             proxy_http_version 1.1;
 
