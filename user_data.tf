@@ -10,6 +10,29 @@ locals {
     dnf update -y
     dnf install -y nginx amazon-cloudwatch-agent
 
+    rm -rf /etc/nginx/conf.d/default.conf /etc/nginx/default.d/
+
+    cat > /etc/nginx/nginx.conf <<'MAINCONF'
+    user nginx;
+    worker_processes auto;
+    error_log /var/log/nginx/error.log warn;
+    pid /run/nginx.pid;
+
+    events {
+        worker_connections 1024;
+    }
+
+    http {
+        include       /etc/nginx/mime.types;
+        default_type  application/octet-stream;
+
+        types_hash_max_size 4096;
+        types_hash_bucket_size 128;
+
+        include /etc/nginx/conf.d/*.conf;
+    }
+    MAINCONF
+
     mkdir -p /var/cache/nginx/proxy_cache
     chown -R nginx:nginx /var/cache/nginx
 
@@ -63,16 +86,17 @@ locals {
             proxy_set_header X-Forwarded-Proto $scheme;
             proxy_set_header Connection "";
 
-            proxy_buffers 16 16k;
+            proxy_buffers 8 128k;
             proxy_buffer_size 32k;
-            proxy_busy_buffers_size 64k;
+            proxy_busy_buffers_size 256k;
             proxy_request_buffering on;
+            proxy_buffering on;
 
-            proxy_connect_timeout 5s;
+            proxy_connect_timeout 60s;
             proxy_send_timeout 60s;
             proxy_read_timeout 90s;
 
-            proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
+            proxy_next_upstream error timeout http_500 http_502 http_503 http_504 non_idempotent;
             proxy_next_upstream_tries 3;
             proxy_next_upstream_timeout 60s;
 
