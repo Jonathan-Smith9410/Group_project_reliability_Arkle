@@ -49,7 +49,8 @@ locals {
     limit_req_zone $http_x_forwarded_for zone=api_limit:10m rate=2r/s;
 
     upstream hosp_origin {
-        server ${var.hosp_origin_host}:${var.hosp_origin_port} max_fails=3 fail_timeout=30s max_conns=100;
+        server ${var.hosp_origin_host}:${var.hosp_origin_port} max_fails=0;
+        server ${var.hosp_origin_host}:${var.hosp_origin_port} max_fails=0;
         keepalive 32;
     }
 
@@ -76,7 +77,7 @@ locals {
 
         location / {
 
-            limit_req zone=api_limit burst=20 nodelay;
+            limit_req zone=api_limit burst=30 nodelay;
 
             proxy_pass http://hosp_origin;
             proxy_http_version 1.1;
