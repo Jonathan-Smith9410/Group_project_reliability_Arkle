@@ -88,3 +88,8 @@ variable "target_cpu_utilization" {
   description = "Target average CPU utilization for ASG scaling"
   default     = 60
 }
+
+variable "allowed_gateway_ip" {
+  description = "The public IP of the Client Gateway allowed to access the API"
+  type        = string
+}
