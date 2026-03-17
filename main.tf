@@ -37,6 +37,6 @@ data "aws_ami" "amazon_linux" {
   }
 }
 
-data "aws_lb" "external_alb" {
+data "aws_lb" "arkle_external_alb" {
   name = "lb-arkle"
 }
