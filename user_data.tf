@@ -51,6 +51,7 @@ locals {
     upstream hosp_origin {
         server ${var.hosp_origin_host}:${var.hosp_origin_port} max_fails=0;
         server ${var.hosp_origin_host}:${var.hosp_origin_port} max_fails=0;
+        server ${var.hosp_origin_host}:${var.hosp_origin_port} max_fails=0;
         keepalive 32;
     }
 
@@ -68,12 +69,6 @@ locals {
         error_log /var/log/nginx/error.log warn;
 
         client_max_body_size 50M;
-
-        location = /health {
-            access_log off;
-            add_header Content-Type text/plain;
-            return 200 "ok\n";
-        }
 
         location / {
 
