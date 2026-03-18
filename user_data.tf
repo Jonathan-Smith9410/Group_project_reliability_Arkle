@@ -156,3 +156,8 @@ locals {
   EOF
   )
 }
+
+# To enable HTTPS, add the following to the location / code block:
+# proxy_set_header X-Real-IP $remote_addr;
+# proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+# proxy_redirect http:// https://;

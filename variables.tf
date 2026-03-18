@@ -93,3 +93,13 @@ variable "allowed_gateway_ip" {
   description = "The public IP of the Client Gateway allowed to access the API"
   type        = string
 }
+
+variable "arkle_certificate_arn" {
+  description = "The ARN of the ACM SSL certificate for Arkle Hospital"
+  type        = string
+}
+
+variable "arkle_target_group_name" {
+  description = "The name of the existing Target Group for Nginx proxies"
+  type        = string
+}
